@@ -1,0 +1,57 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "earthranger-reolink-camera-trap",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+  },
+  "vars": {
+    "EARTHRANGER_ORIGIN": "https://earthranger.example.com",
+    "EARTHRANGER_EVENT_TYPE": "wildlife_camera_sighting",
+    "CLASSIFIER_MODE": "passthrough",
+    "PUBLIC_MEDIA_ORIGIN": "https://media.example.com",
+    "MAX_EMAIL_BYTES": "15728640",
+    "MAX_UPLOAD_BYTES": "52428800",
+    "DEDUP_WINDOW_SECONDS": "60",
+    "ALLOWED_SENDER_EMAILS_JSON": "[\"alerts@example.com\"]",
+    "CAMERAS_JSON": "[{\"id\":\"camera-01\",\"email\":\"camera-01@example.com\",\"ftp_prefix\":\"ftp-inbox/camera-01/\",\"name\":\"Camera 01\",\"model\":\"Reolink P330\",\"latitude\":0,\"longitude\":0,\"detection_label\":\"person_test\"}]",
+  },
+  "r2_buckets": [
+    {
+      "binding": "ORIGINAL_IMAGES",
+      "bucket_name": "earthranger-camera-trap-originals",
+    },
+    {
+      "binding": "PUBLIC_IMAGES",
+      "bucket_name": "earthranger-camera-trap-public",
+    },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "earthranger-camera-traps",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "IMAGE_QUEUE",
+        "queue": "earthranger-camera-trap-images",
+      },
+    ],
+    "consumers": [
+      {
+        "queue": "earthranger-camera-trap-images",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+        "retry_delay": 60,
+        "dead_letter_queue": "earthranger-camera-trap-images-dlq",
+      },
+    ],
+  },
+}

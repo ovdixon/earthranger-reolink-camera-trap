@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.local/
+.env
+.dev.vars
+*.local.jsonc
+wrangler.production.jsonc
+dist/
+coverage/
+.DS_Store
